@@ -446,7 +446,8 @@ function bind(){
  $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("toolSearch").focus()}if(e.key==="Escape"){$("sidebar").classList.remove("open");$("aboutModal").classList.add("hidden")}});
 }
-bind();renderTools();
+bind();renderTools();function dockWorkspaceActions(){const dock=$("inlineActionDock");if(!dock)return;["runRow","progressWrap","resultPanel","errorPanel"].forEach(id=>{const el=$(id);if(el&&el.parentElement!==dock)dock.appendChild(el)});}
+dockWorkspaceActions();
 function initAccount(){
  const area=$("accountArea"),btn=$("accountButton"),A=window.hatchable&&window.hatchable.auth;
  if(!area||!btn||!A){return}
