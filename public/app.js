@@ -268,7 +268,7 @@ function setProgress(p,label,detail){$("progressWrap").classList.remove("hidden"
 function bytes(file){return file.arrayBuffer()}
 function makeBlob(data,type){return new Blob([data],{type:type||"application/octet-stream"})}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-function saveResult(blob,name){state.outputs=[{blob,name}];$("resultPanel").classList.remove("hidden");$("resultDescription").textContent=name+" · "+formatSize(blob.size);$("downloadResult").onclick=()=>downloadBlob(blob,name)}
+function saveResult(blob,name){state.outputs=[{blob,name}];$("resultPanel").classList.remove("hidden");$("clearAfterDownload").classList.add("hidden");$("resultDescription").textContent=name+" · "+formatSize(blob.size);$("downloadResult").onclick=()=>{downloadBlob(blob,name);$("clearAfterDownload").classList.remove("hidden")};$("clearAfterDownload").onclick=()=>openTool(state.tool.id)}
 async function zipOutputs(items,name){
  await needLib("zip");const zip=new JSZip();items.forEach(it=>zip.file(it.name,it.blob));const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}});saveResult(blob,name||"docuflow-hasil.zip")
 }
@@ -280,7 +280,7 @@ function pageRange(input,total){
  });
  return Array.from(set).sort((a,b)=>a-b);
 }
-async function readPdf(file,opts){await needLib("pdf");return PDFLib.PDFDocument.load(await bytes(file),opts||{})}
+async function readPdf(file,opts){await needLib("pdf");return PDFLib.PDFDocument.load(await bytes(file),{ignoreEncryption:true,...(opts||{})})}
 async function savePdf(doc){return makeBlob(await doc.save({useObjectStreams:true,addDefaultPage:false}),"application/pdf")}
 async function extractPdfLines(file){
  await needLib("pdfjs");const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await bytes(file))}).promise;const all=[];
@@ -334,12 +334,12 @@ async function processTool(tool,files,opts){
  const f=files[0],base=safeName(f.name);
  if(tool.id==="merge-pdf"){
   await needLib("pdf");const out=await PDFLib.PDFDocument.create();
-  if(state.pageItems.length){const docs=[];for(let i=0;i<state.pageItems.length;i++){const item=state.pageItems[i];if(!docs[item.fileIndex])docs[item.fileIndex]=await PDFLib.PDFDocument.load(await bytes(files[item.fileIndex]));setProgress(12+i/state.pageItems.length*72,"Menggabungkan halaman...","Halaman "+(i+1)+" dari "+state.pageItems.length);const cp=await out.copyPages(docs[item.fileIndex],[item.pageIndex]);out.addPage(cp[0])}}
-  else{for(let i=0;i<files.length;i++){setProgress(15+i/files.length*65,"Menggabungkan PDF...","Membaca "+files[i].name);const src=await PDFLib.PDFDocument.load(await bytes(files[i]));const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p))}}
+  if(state.pageItems.length){const docs=[];for(let i=0;i<state.pageItems.length;i++){const item=state.pageItems[i];if(!docs[item.fileIndex])docs[item.fileIndex]=await PDFLib.PDFDocument.load(await bytes(files[item.fileIndex]),{ignoreEncryption:true});setProgress(12+i/state.pageItems.length*72,"Menggabungkan halaman...","Halaman "+(i+1)+" dari "+state.pageItems.length);const cp=await out.copyPages(docs[item.fileIndex],[item.pageIndex]);out.addPage(cp[0])}}
+  else{for(let i=0;i<files.length;i++){setProgress(15+i/files.length*65,"Menggabungkan PDF...","Membaca "+files[i].name);const src=await PDFLib.PDFDocument.load(await bytes(files[i]),{ignoreEncryption:true});const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p))}}
   return [{name:"pdf-gabungan.pdf",blob:await savePdf(out)}];
  }
  if(tool.id==="split-pdf"||tool.id==="extract-pages"||tool.id==="remove-pages"||tool.id==="organize-pdf"){
-  await needLib("pdf");const src=await PDFLib.PDFDocument.load(await bytes(f));const total=src.getPageCount();let indexes=[];
+  await needLib("pdf");const src=await PDFLib.PDFDocument.load(await bytes(f),{ignoreEncryption:true});const total=src.getPageCount();let indexes=[];
   if(tool.id==="split-pdf"){const picked=state.pageItems.filter(p=>p.selected).map(p=>p.pageIndex);if(picked.length){const items=[];for(const i of picked){const out=await PDFLib.PDFDocument.create();const cp=await out.copyPages(src,[i]);out.addPage(cp[0]);items.push({name:"halaman-"+String(i+1).padStart(3,"0")+".pdf",blob:await savePdf(out)})}return items}}
   if(tool.id==="split-pdf"&&opts.mode==="each"){const items=[];for(let i=0;i<total;i++){const out=await PDFLib.PDFDocument.create();const cp=await out.copyPages(src,[i]);out.addPage(cp[0]);items.push({name:"halaman-"+String(i+1).padStart(3,"0")+".pdf",blob:await savePdf(out)})}return items}
   if(tool.id==="split-pdf"){const ranges=(opts.ranges||"").split(",").map(s=>s.trim()).filter(Boolean);if(!ranges.length)throw new Error("Isi rentang halaman yang ingin dipisahkan.");const items=[];for(let i=0;i<ranges.length;i++){const idx=pageRange(ranges[i],total);if(!idx.length)continue;const out=await PDFLib.PDFDocument.create();const cp=await out.copyPages(src,idx);cp.forEach(p=>out.addPage(p));items.push({name:"bagian-"+(i+1)+".pdf",blob:await savePdf(out)})}if(!items.length)throw new Error("Rentang halaman tidak valid.");return items}
