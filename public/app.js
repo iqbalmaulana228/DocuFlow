@@ -111,13 +111,37 @@ function setupSignature(){
 function getOptions(){const out={};(state.tool.opts||[]).forEach(o=>{if(o.type==="signature"){const c=$("signaturePad");out.signature=c&&c.dataset.has==="true"?c.toDataURL("image/png"):null}else if(o.type!=="note"){const el=$("opt-"+o.id);out[o.id]=el?el.value:""}});return out}
 function accepts(file,formats){if(formats==="image/*")return file.type.startsWith("image/");if(formats.includes("image/*")&&file.type.startsWith("image/"))return true;const allowed=formats.split(",").map(x=>x.trim().toLowerCase());const ext="."+file.name.split(".").pop().toLowerCase();return allowed.includes(ext)}
 function addFiles(fileList){if(!state.tool)return;const candidates=Array.from(fileList||[]);const valid=[];candidates.forEach(f=>{if(f.size>100*1024*1024){toast(f.name+" melebihi batas 100 MB.");return}if(!accepts(f,state.tool.formats)){toast("Format "+f.name+" tidak didukung oleh tool ini.");return}valid.push(f)});const multiTools=["merge-pdf","images-to-pdf","ocr","image-convert","resize-image","heic-to-jpg"];const max=state.tool.max||(multiTools.includes(state.tool.id)?20:1);const existing=state.files.length;state.files=state.files.concat(valid).slice(0,max);if(state.files.length>existing)renderFileList();if(valid.length&&state.files.length===existing)toast("Batas file untuk tool ini sudah tercapai.");}
+let fileReorderBound=false,fileDrag=null;
+function bindFileReorder(){
+ if(fileReorderBound)return;fileReorderBound=true;
+ const list=$("fileList");
+ list.addEventListener("pointerdown",e=>{
+  const row=e.target.closest(".file-row");if(!row||e.target.closest("[data-remove]"))return;
+  const idx=Number(row.dataset.fileIndex);if(!Number.isInteger(idx))return;
+  fileDrag={pointerId:e.pointerId,index:idx,moved:false,startX:e.clientX,startY:e.clientY};row.classList.add("file-dragging");
+ });
+ document.addEventListener("pointermove",e=>{
+  if(!fileDrag||e.pointerId!==fileDrag.pointerId)return;
+  if(Math.hypot(e.clientX-fileDrag.startX,e.clientY-fileDrag.startY)<6)return;fileDrag.moved=true;
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".file-row");
+  if(!target||!list.contains(target))return;
+  const to=Number(target.dataset.fileIndex),from=fileDrag.index;
+  if(to===from||!Number.isInteger(to))return;
+  const moving=state.files.splice(from,1)[0];state.files.splice(to,0,moving);fileDrag.index=to;
+  renderFileList();
+  const newRow=list.querySelector('[data-file-index="'+to+'"]');if(newRow)newRow.classList.add("file-dragging");
+ });
+ const finish=()=>{if(!fileDrag)return;const did=fileDrag.moved;fileDrag=null;list.querySelectorAll(".file-dragging").forEach(x=>x.classList.remove("file-dragging"));if(did){renderFileList();toast("Urutan file diperbarui.");}};
+ document.addEventListener("pointerup",finish);document.addEventListener("pointercancel",finish);
+}
 function renderFileList(){
  $("uploadZone").classList.toggle("hidden",state.files.length>0);$("fileListWrap").classList.toggle("hidden",state.files.length===0);
  $("optionsPanel").classList.toggle("hidden",state.files.length===0);$("runRow").classList.toggle("hidden",state.files.length===0);
  $("fileCountLabel").textContent=state.files.length+" file";$("fileList").innerHTML=state.files.map((f,i)=>{
-  const ext=f.name.split(".").pop().toUpperCase().slice(0,4);return '<div class="file-row"><div class="file-type">'+escapeHtml(ext)+'</div><div class="file-meta"><strong>'+escapeHtml(f.name)+'</strong><small>'+formatSize(f.size)+'</small></div><span class="file-size">'+formatSize(f.size)+'</span><button class="remove-file" data-remove="'+i+'" title="Hapus file">×</button></div>';
+  const ext=f.name.split(".").pop().toUpperCase().slice(0,4);return '<div class="file-row" data-file-index="'+i+'"><span class="file-reorder-handle" aria-label="Seret untuk mengubah urutan" title="Seret untuk mengubah urutan">⠿</span><div class="file-type">'+escapeHtml(ext)+'</div><div class="file-meta"><strong>'+escapeHtml(f.name)+'</strong><small>'+formatSize(f.size)+'</small></div><span class="file-size">'+formatSize(f.size)+'</span><button class="remove-file" data-remove="'+i+'" title="Hapus file">×</button></div>';
  }).join("");
  document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{state.files.splice(Number(b.dataset.remove),1);renderFileList()}));
+ bindFileReorder();
  refreshPagePreview();
 }
 function isPdfFile(file){return /\.pdf$/i.test(file.name)||file.type==="application/pdf"}
