@@ -35,7 +35,7 @@
           <p>File diproses langsung di browser perangkat Anda.</p>
           <span class="privacy-status"><i></i> Pemrosesan lokal</span>
         </div>
-        <div class="sidebar-footer">DocuFlow <span>v1.0</span></div>
+        <div class="sidebar-footer">DocuFlow <span>v2.0</span></div>
       </div>
     </aside>
 
@@ -117,7 +117,7 @@
             <div class="run-info"><span class="run-shield">⌑</span><div><strong>File tetap privat</strong><small>Semua proses berjalan di browser Anda.</small></div></div>
             <button class="primary-btn run-btn" id="runTool">Jalankan tool <span>→</span></button>
           </div>
-          <div class="progress-wrap hidden" id="progressWrap"><div class="progress-head"><span id="progressLabel">Memproses dokumen...</span><strong id="progressPercent">0%</strong></div><div class="progress-track"><i id="progressBar"></i></div><p id="progressDetail">Menyiapkan file Anda</p></div>
+          <div class="progress-wrap hidden" id="progressWrap"><div class="progress-head"><span id="progressLabel">Memproses dokumen...</span><div class="progress-actions"><strong id="progressPercent">0%</strong><button type="button" class="cancel-process-btn" id="cancelProcess">Batalkan</button></div></div><div class="progress-track"><i id="progressBar"></i></div><p id="progressDetail">Menyiapkan file Anda</p></div>
           <div class="result-panel hidden" id="resultPanel">
             <div class="result-success">✓</div><div class="result-copy"><strong>File berhasil diproses</strong><p id="resultDescription">Hasil Anda siap diunduh.</p></div><button class="primary-btn" id="downloadResult">Unduh hasil <span>↓</span></button><button class="clear-result-btn hidden" id="clearAfterDownload" type="button">Bersihkan file</button><button class="icon-button" id="resetTool" title="Mulai ulang">↻</button>
           </div>
@@ -128,7 +128,9 @@
 
       <section class="activity-view hidden" id="activityView">
         <button class="back-link" id="activityBack">← Kembali</button>
-        <div class="section-kicker">RIWAYAT SESI</div><h1 class="activity-title">Aktivitas terbaru</h1><p class="activity-intro">Riwayat hanya tersimpan sementara di browser ini.</p>
+        <div class="section-kicker">WORKSPACE ACCOUNT</div><h1 class="activity-title">Riwayat & aktivitas</h1>
+        <div class="activity-toolbar"><p class="activity-intro" id="historyStatus">Masuk untuk menyimpan riwayat lintas sesi.</p><button type="button" class="text-btn" id="clearActivityButton">Hapus riwayat</button></div>
+        <div class="activity-stats" id="activityStats"></div>
         <div id="activityList" class="activity-list"></div>
       </section>
     </main>
