@@ -1,3 +1,7 @@
 [auth]
 enabled = true
 providers = ["email", "google"]
+
+[db.tables.document_jobs]
+read = "own"
+write = "own"
