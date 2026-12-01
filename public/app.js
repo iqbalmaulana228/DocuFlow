@@ -534,7 +534,7 @@ async function runCurrentTool(){
  const totalBytes=state.files.reduce((sum,file)=>sum+file.size,0);
  if(totalBytes>300*1024*1024){showError("Total ukuran file melebihi batas 300 MB per pekerjaan.");return}
  const startedAt=performance.now();
- state.busy=true;state.cancelRequested=false;
+ state.outputs=[];state.busy=true;state.cancelRequested=false;
  $("runTool").disabled=true;$("runTool").textContent="Memproses...";
  $("cancelProcess").classList.remove("hidden");$("cancelProcess").disabled=false;$("cancelProcess").textContent="Batalkan";
  $("resultPanel").classList.add("hidden");$("errorPanel").classList.add("hidden");
