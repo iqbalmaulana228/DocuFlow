@@ -56,6 +56,10 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<
 function loadScript(url){if(loaded[url])return loaded[url];loaded[url]=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.async=true;s.onload=()=>resolve();s.onerror=()=>{delete loaded[url];reject(new Error("Tidak dapat memuat pustaka pemrosesan. Periksa koneksi internet dan coba lagi."))};document.head.appendChild(s)});return loaded[url]}
 async function needLib(key){await loadScript(CDN[key]);if(key==="pdfjs"&&window.pdfjsLib)window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return true}
 function renderTools(){
+ const total=tools.length;
+ if($("allCount"))$("allCount").textContent=total;
+ if($("quickAllCount"))$("quickAllCount").textContent=total;
+ if($("smMenuToolCount"))$("smMenuToolCount").textContent=total+" TOOLS";
  const query=state.search.trim().toLowerCase();
  let filtered=tools.filter(t=>{
   const inCategory=state.filter==="all"||(state.filter==="popular"?t.pop:state.filter==="pdf"?t.formats.includes(".pdf"):state.filter==="office"?["word-to-pdf","excel-to-pdf","powerpoint-to-pdf","pdf-to-word","pdf-to-excel"].includes(t.id):state.filter==="image"?t.cat==="image":t.cat===state.filter);
@@ -67,14 +71,54 @@ function renderTools(){
   return '<section class="tool-group"><h3 class="group-title">'+groupNames[cat]+' <span>'+arr.length+' tools</span></h3><div class="tool-grid">'+arr.map(t=>'<button class="tool-card" data-tool="'+t.id+'"><span class="tool-symbol monochrome">'+t.icon+'</span><span class="tool-text"><strong>'+t.name+'</strong><small>'+t.desc+'</small></span><span class="tool-arrow">↗</span></button>').join("")+'</div></section>';
  }).join("");
  $("emptySearch").classList.toggle("hidden",filtered.length>0);
- document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>openTool(b.dataset.tool)));
+ $("toolGroups").querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>openTool(b.dataset.tool)));
  $("toolHeading").textContent=state.filter==="all"?"Jelajahi semua tools":state.filter==="popular"?"Tools pilihan populer":state.filter==="pdf"?"PDF tools":state.filter==="office"?"Office tools":state.filter==="image"?"Image tools":groupNames[state.filter]||"Jelajahi tools";
 }
+function updatePillNavIndicator(){
+ const nav=$("pillNav"),active=nav&&nav.querySelector(".pill-nav-item.is-active");
+ const indicator=$("pillNavIndicator"),dot=$("pillNavDot");
+ if(!nav||!active||!indicator)return;
+ const left=active.offsetLeft,width=active.offsetWidth;
+ indicator.style.width=width+"px";
+ indicator.style.transform="translate3d("+left+"px,0,0)";
+ if(dot)dot.style.transform="translate3d("+(left+width/2)+"px,0,0)";
+}
+function setCardNavOpen(open){
+ const root=$("cardNav"),button=$("cardNavToggle"),panel=$("cardNavPanel");
+ if(!root||!button||!panel)return;
+ root.classList.toggle("is-open",open);
+ button.setAttribute("aria-expanded",String(open));
+ panel.setAttribute("aria-hidden",String(!open));
+ panel.inert=!open;
+}
+function setStaggeredMenuOpen(open,restoreFocus){
+ const root=$("staggeredMenu"),panel=$("staggeredMenuPanel"),button=$("mobileMenu");
+ if(!root||!panel||!button)return;
+ root.classList.toggle("is-open",open);
+ root.setAttribute("aria-hidden",String(!open));
+ button.setAttribute("aria-expanded",String(open));
+ button.classList.toggle("is-open",open);
+ $("mobileMenuWord").textContent=open?"Close":"Menu";
+ panel.inert=!open;
+ document.body.classList.toggle("staggered-menu-open",open);
+ if(open){
+  const first=panel.querySelector(".sm-panel-item");
+  window.setTimeout(()=>{if(root.classList.contains("is-open")&&first)first.focus()},360);
+ }else if(restoreFocus){
+  button.focus();
+ }
+}
 function setFilter(filter){
- state.filter=filter;document.querySelectorAll(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.category===(filter==="popular"?"all":filter)));
- document.querySelectorAll(".quick-chip").forEach(b=>b.classList.toggle("selected",b.dataset.filter===filter));
+ state.filter=filter;
+ document.querySelectorAll(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.category===(filter==="popular"?"all":filter)));
+ document.querySelectorAll(".pill-nav-item").forEach(b=>{
+  const active=b.dataset.filter===filter;
+  b.classList.toggle("is-active",active);
+  b.setAttribute("aria-pressed",String(active));
+ });
  $("crumbCurrent").textContent=filter==="all"?"Semua tools":filter==="popular"?"Tools populer":filter==="pdf"?"PDF tools":filter==="office"?"Office tools":filter==="image"?"Image tools":groupNames[filter]||"Semua tools";
  $("toolSearch").value="";state.search="";renderTools();
+ requestAnimationFrame(updatePillNavIndicator);
 }
 function showHome(){ $("workspaceView").classList.add("hidden");$("activityView").classList.add("hidden");$("homeView").classList.remove("hidden");$("crumbCurrent").textContent=groupNames[state.filter]||"Semua tools";window.scrollTo({top:0,behavior:"smooth"})}
 function openTool(id){
@@ -572,7 +616,7 @@ function bind(){
  bindPagePreviewInteractions();
  $("sidebarHome").addEventListener("click",showHome);$("backHome").addEventListener("click",showHome);$("activityBack").addEventListener("click",showHome);
  $("categoryNav").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b){setFilter(b.dataset.category);$("sidebar").classList.remove("open");showHome()}});
- document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>setFilter(b.dataset.filter)));
+ document.querySelectorAll(".pill-nav-item").forEach(b=>b.addEventListener("click",()=>setFilter(b.dataset.filter)));
  $("toolSearch").addEventListener("input",e=>{state.search=e.target.value;renderTools()});
  $("browseFiles").addEventListener("click",()=>$("fileInput").click());$("addMoreFiles").addEventListener("click",()=>$("fileInput").click());
  $("fileInput").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
@@ -580,10 +624,29 @@ function bind(){
  $("runTool").addEventListener("click",runCurrentTool);$("cancelProcess").addEventListener("click",()=>{if(!state.busy)return;state.cancelRequested=true;$("cancelProcess").disabled=true;$("cancelProcess").textContent="Membatalkan...";$("progressLabel").textContent="Membatalkan proses..."});$("dismissError").addEventListener("click",()=>$("errorPanel").classList.add("hidden"));$("resetTool").addEventListener("click",()=>openTool(state.tool.id));
  $("historyButton").addEventListener("click",showActivity);$("clearActivityButton").addEventListener("click",clearActivity);
  $("aboutLink").addEventListener("click",e=>{e.preventDefault();$("aboutModal").classList.remove("hidden")});$("closeAbout").addEventListener("click",()=>$("aboutModal").classList.add("hidden"));$("understoodAbout").addEventListener("click",()=>$("aboutModal").classList.add("hidden"));
- $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
- document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("toolSearch").focus()}if(e.key==="Escape"){$("sidebar").classList.remove("open");$("aboutModal").classList.add("hidden")}});
+ $("mobileMenu").addEventListener("click",()=>setStaggeredMenuOpen(!$("staggeredMenu").classList.contains("is-open")));
+ $("cardNavToggle").addEventListener("click",()=>setCardNavOpen(!$("cardNav").classList.contains("is-open")));
+ $("cardNav").addEventListener("click",e=>{
+  const toolButton=e.target.closest("[data-tool]");
+  if(toolButton){const toolId=toolButton.dataset.tool;setCardNavOpen(false);openTool(toolId);return}
+  const categoryButton=e.target.closest("[data-category]");
+  if(categoryButton){setFilter(categoryButton.dataset.category);setCardNavOpen(false);showHome()}
+ });
+ $("staggeredMenuPanel").addEventListener("click",e=>{
+  const filterButton=e.target.closest("[data-filter]");
+  if(filterButton){setFilter(filterButton.dataset.filter);showHome();setStaggeredMenuOpen(false);return}
+  if(e.target.closest("[data-open-activity]")){setStaggeredMenuOpen(false);showActivity()}
+ });
+ $("staggeredMenuBackdrop").addEventListener("click",()=>setStaggeredMenuOpen(false,true));
+ $("staggeredMenuClose").addEventListener("click",()=>setStaggeredMenuOpen(false,true));
+ document.addEventListener("click",e=>{
+  if($("cardNav").classList.contains("is-open")&&!$("cardNav").contains(e.target))setCardNavOpen(false);
+ });
+ window.addEventListener("resize",()=>requestAnimationFrame(updatePillNavIndicator));
+ requestAnimationFrame(updatePillNavIndicator);
+ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("toolSearch").focus()}if(e.key==="Escape"){if($("staggeredMenu").classList.contains("is-open"))setStaggeredMenuOpen(false,true);setCardNavOpen(false);$("sidebar").classList.remove("open");$("aboutModal").classList.add("hidden")}});
 }
-bind();renderTools();function dockWorkspaceActions(){const dock=$("inlineActionDock");if(!dock)return;["runRow","progressWrap","resultPanel","errorPanel"].forEach(id=>{const el=$(id);if(el&&el.parentElement!==dock)dock.appendChild(el)});}
+bind();renderTools();requestAnimationFrame(updatePillNavIndicator);function dockWorkspaceActions(){const dock=$("inlineActionDock");if(!dock)return;["runRow","progressWrap","resultPanel","errorPanel"].forEach(id=>{const el=$(id);if(el&&el.parentElement!==dock)dock.appendChild(el)});}
 dockWorkspaceActions();
 async function initAccount(){
  const area=$("accountArea"),btn=$("accountButton");
