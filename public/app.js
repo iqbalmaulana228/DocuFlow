@@ -110,7 +110,7 @@ function setStaggeredMenuOpen(open,restoreFocus){
 }
 function setFilter(filter){
  state.filter=filter;
- document.querySelectorAll(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.category===(filter==="popular"?"all":filter)));
+ document.querySelectorAll(".side-link").forEach(b=>{const active=b.dataset.category===(filter==="popular"?"all":filter);b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");b.setAttribute("aria-pressed",String(active))});
  document.querySelectorAll(".pill-nav-item").forEach(b=>{
   const active=b.dataset.filter===filter;
   b.classList.toggle("is-active",active);
@@ -614,7 +614,7 @@ function showActivity(){
 }
 function bind(){
  bindPagePreviewInteractions();
- $("sidebarHome").addEventListener("click",showHome);$("backHome").addEventListener("click",showHome);$("activityBack").addEventListener("click",showHome);
+ $("sidebarHome").addEventListener("click",()=>{setFilter("all");setCardNavOpen(false);showHome()});$("backHome").addEventListener("click",showHome);$("activityBack").addEventListener("click",showHome);
  $("categoryNav").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b){setFilter(b.dataset.category);$("sidebar").classList.remove("open");showHome()}});
  document.querySelectorAll(".pill-nav-item").forEach(b=>b.addEventListener("click",()=>setFilter(b.dataset.filter)));
  $("toolSearch").addEventListener("input",e=>{state.search=e.target.value;renderTools()});
