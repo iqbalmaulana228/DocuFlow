@@ -64,7 +64,7 @@ function renderTools(){
  });
  $("toolGroups").innerHTML=groupOrder.map(cat=>{
   const arr=filtered.filter(t=>t.cat===cat);if(!arr.length)return "";
-  return '<section class="tool-group"><h3 class="group-title">'+groupNames[cat]+' <span>'+arr.length+' tools</span></h3><div class="tool-grid">'+arr.map(t=>'<button class="tool-card" data-tool="'+t.id+'"><span class="tool-symbol '+t.color+'">'+t.icon+'</span><span class="tool-text"><strong>'+t.name+'</strong><small>'+t.desc+'</small></span><span class="tool-arrow">↗</span></button>').join("")+'</div></section>';
+  return '<section class="tool-group"><h3 class="group-title">'+groupNames[cat]+' <span>'+arr.length+' tools</span></h3><div class="tool-grid">'+arr.map(t=>'<button class="tool-card" data-tool="'+t.id+'"><span class="tool-symbol monochrome">'+t.icon+'</span><span class="tool-text"><strong>'+t.name+'</strong><small>'+t.desc+'</small></span><span class="tool-arrow">↗</span></button>').join("")+'</div></section>';
  }).join("");
  $("emptySearch").classList.toggle("hidden",filtered.length>0);
  document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>openTool(b.dataset.tool)));
