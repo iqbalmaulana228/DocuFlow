@@ -41,7 +41,7 @@
 
     <main class="main-area">
       <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Buka navigasi">☰</button>
+        <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="staggeredMenuPanel"><span class="mobile-menu-word" id="mobileMenuWord">Menu</span><span class="sm-toggle-mark" aria-hidden="true"><i></i><i></i></span></button>
         <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="crumbCurrent">Semua tools</strong></div>
         <div class="top-actions">
           <span class="local-pill"><i></i> Local processing</span>
@@ -49,6 +49,25 @@
           <div class="account-area" id="accountArea"><a class="account-btn" href="/login" id="accountButton">Masuk</a></div>
         </div>
       </header>
+
+      <div class="staggered-menu" id="staggeredMenu" aria-hidden="true">
+        <button class="sm-backdrop" id="staggeredMenuBackdrop" type="button" tabindex="-1" aria-label="Tutup menu"></button>
+        <div class="sm-prelayers" aria-hidden="true"><span class="sm-prelayer sm-prelayer-one"></span><span class="sm-prelayer sm-prelayer-two"></span><span class="sm-prelayer sm-prelayer-three"></span></div>
+        <nav class="staggered-menu-panel" id="staggeredMenuPanel" aria-label="Navigasi utama" inert>
+          <div class="sm-panel-head"><span>DOCUFLOW <b>/</b> NAVIGATION</span><button type="button" class="sm-panel-close" id="staggeredMenuClose" aria-label="Tutup menu">×</button></div>
+          <div class="sm-panel-inner">
+            <p class="sm-panel-kicker">EXPLORE WORKSPACE</p>
+            <button type="button" class="sm-panel-item" data-filter="all"><span class="sm-panel-item-label">Semua tools</span><span class="sm-panel-number">01</span></button>
+            <button type="button" class="sm-panel-item" data-filter="organize"><span class="sm-panel-item-label">Organisasi PDF</span><span class="sm-panel-number">02</span></button>
+            <button type="button" class="sm-panel-item" data-filter="convert"><span class="sm-panel-item-label">Konversi PDF</span><span class="sm-panel-number">03</span></button>
+            <button type="button" class="sm-panel-item" data-filter="edit"><span class="sm-panel-item-label">Edit PDF</span><span class="sm-panel-number">04</span></button>
+            <button type="button" class="sm-panel-item" data-filter="security"><span class="sm-panel-item-label">Keamanan</span><span class="sm-panel-number">05</span></button>
+            <button type="button" class="sm-panel-item" data-filter="image"><span class="sm-panel-item-label">Image tools</span><span class="sm-panel-number">06</span></button>
+            <button type="button" class="sm-panel-item sm-panel-item-secondary" data-open-activity><span class="sm-panel-item-label">Aktivitas</span><span class="sm-panel-number">↗</span></button>
+          </div>
+          <div class="sm-panel-footer"><span>LOCAL PROCESSING</span><span id="smMenuToolCount">29 TOOLS</span></div>
+        </nav>
+      </div>
 
       <section class="home-view" id="homeView">
         <section class="hero">
@@ -71,12 +90,59 @@
             <div><div class="section-kicker">TOOLBOX</div><h2 id="toolHeading">Jelajahi semua tools</h2><p id="toolSubheading">Pilih alat yang Anda butuhkan untuk mulai bekerja.</p></div>
             <div class="search-wrap"><span>⌕</span><input type="search" id="toolSearch" placeholder="Cari tools, mis. gabungkan PDF..." autocomplete="off"><kbd>⌘ K</kbd></div>
           </div>
-          <div class="quick-strip">
-            <button class="quick-chip selected" data-filter="all">Semua <span id="quickAllCount">24</span></button>
-            <button class="quick-chip" data-filter="popular">Paling sering dipakai</button>
-            <button class="quick-chip" data-filter="pdf">PDF tools</button>
-            <button class="quick-chip" data-filter="office">Office tools</button>
-            <button class="quick-chip" data-filter="image">Image tools</button>
+          <div class="card-nav" id="cardNav">
+            <div class="card-nav-shell">
+              <div class="card-nav-bar">
+                <button type="button" class="card-nav-toggle" id="cardNavToggle" aria-expanded="false" aria-controls="cardNavPanel">
+                  <span class="card-nav-mark">▦</span>
+                  <span class="card-nav-toggle-copy"><strong>Jelajahi kategori</strong><small>Quick access ke tools pilihan</small></span>
+                  <span class="card-nav-menu-label">TOOLS MENU</span>
+                  <span class="card-nav-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <span class="card-nav-rim" aria-hidden="true"></span>
+              </div>
+              <div class="card-nav-panel" id="cardNavPanel" aria-hidden="true" inert>
+                <div class="card-nav-grid">
+                  <article class="card-nav-card" style="--card-index:0">
+                    <button class="card-nav-card-head" type="button" data-category="organize"><span class="card-nav-number">01</span><span>Organisasi PDF</span><b>↗</b></button>
+                    <p>Gabung, pisah, rapikan, dan optimalkan halaman PDF.</p>
+                    <div class="card-nav-links"><button type="button" data-tool="merge-pdf">Gabungkan PDF</button><button type="button" data-tool="split-pdf">Pisahkan PDF</button><button type="button" data-tool="compress-pdf">Kompres PDF</button></div>
+                  </article>
+                  <article class="card-nav-card" style="--card-index:1">
+                    <button class="card-nav-card-head" type="button" data-category="convert"><span class="card-nav-number">02</span><span>Konversi</span><b>↗</b></button>
+                    <p>Ubah PDF dan dokumen Office ke format yang dibutuhkan.</p>
+                    <div class="card-nav-links"><button type="button" data-tool="pdf-to-word">PDF ke Word</button><button type="button" data-tool="word-to-pdf">Word ke PDF</button><button type="button" data-tool="pdf-to-jpg">PDF ke JPG</button></div>
+                  </article>
+                  <article class="card-nav-card" style="--card-index:2">
+                    <button class="card-nav-card-head" type="button" data-category="edit"><span class="card-nav-number">03</span><span>Edit dokumen</span><b>↗</b></button>
+                    <p>Tambahkan elemen, penanda, nomor, atau tanda tangan.</p>
+                    <div class="card-nav-links"><button type="button" data-tool="watermark">Watermark</button><button type="button" data-tool="page-numbers">Nomor halaman</button><button type="button" data-tool="sign-pdf">Tanda tangan</button></div>
+                  </article>
+                  <article class="card-nav-card" style="--card-index:3">
+                    <button class="card-nav-card-head" type="button" data-category="security"><span class="card-nav-number">04</span><span>Keamanan</span><b>↗</b></button>
+                    <p>Periksa, kenali teks, dan bandingkan isi dokumen.</p>
+                    <div class="card-nav-links"><button type="button" data-tool="ocr">OCR dokumen</button><button type="button" data-tool="compare-pdf">Bandingkan PDF</button><button type="button" data-tool="repair-pdf">Perbaiki PDF</button></div>
+                  </article>
+                  <article class="card-nav-card" style="--card-index:4">
+                    <button class="card-nav-card-head" type="button" data-category="image"><span class="card-nav-number">05</span><span>Image tools</span><b>↗</b></button>
+                    <p>Konversi, ubah ukuran, dan siapkan gambar untuk dokumen.</p>
+                    <div class="card-nav-links"><button type="button" data-tool="image-convert">Konversi gambar</button><button type="button" data-tool="heic-to-jpg">HEIC ke JPG</button><button type="button" data-tool="resize-image">Resize gambar</button></div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pill-nav-shell">
+            <nav class="pill-nav" id="pillNav" aria-label="Filter tools">
+              <span class="pill-nav-indicator" id="pillNavIndicator" aria-hidden="true"></span>
+              <button type="button" class="pill-nav-item is-active" data-filter="all" aria-pressed="true"><span class="pill-nav-label"><span>Semua <small id="quickAllCount">29</small></span><span>Semua <small>29</small></span></span></button>
+              <button type="button" class="pill-nav-item" data-filter="organize" aria-pressed="false"><span class="pill-nav-label"><span>Organisasi</span><span>Organisasi</span></span></button>
+              <button type="button" class="pill-nav-item" data-filter="convert" aria-pressed="false"><span class="pill-nav-label"><span>Konversi</span><span>Konversi</span></span></button>
+              <button type="button" class="pill-nav-item" data-filter="edit" aria-pressed="false"><span class="pill-nav-label"><span>Edit</span><span>Edit</span></span></button>
+              <button type="button" class="pill-nav-item" data-filter="security" aria-pressed="false"><span class="pill-nav-label"><span>Keamanan</span><span>Keamanan</span></span></button>
+              <button type="button" class="pill-nav-item" data-filter="image" aria-pressed="false"><span class="pill-nav-label"><span>Gambar</span><span>Gambar</span></span></button>
+              <span class="pill-nav-dot" id="pillNavDot" aria-hidden="true"></span>
+            </nav>
           </div>
           <div id="toolGroups" class="tool-groups"></div>
           <div id="emptySearch" class="empty-state hidden"><div>⌕</div><strong>Tools tidak ditemukan</strong><p>Coba kata kunci lain, misalnya “konversi”, “gabung”, atau “gambar”.</p></div>
