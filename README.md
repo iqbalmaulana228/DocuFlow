@@ -14,6 +14,19 @@ Browser-first document conversion workspace with local file processing.
 - Cooperative cancellation for supported processing loops.
 - 100 MB maximum per file and 300 MB maximum per job.
 - Account-scoped processing history with status and size metadata.
+- Three navigation patterns inspired by React Bits:
+  - **Pill Nav:** sliding active category indicator and rolling labels.
+  - **Card Nav:** expandable category cards with direct shortcuts to common tools.
+  - **Staggered Menu:** layered mobile navigation with staggered menu-item entrance.
+
+## Navigation implementation
+
+The navigation patterns are adapted to the existing HTML/CSS/vanilla JavaScript application. They do not add a React, GSAP, or other navigation runtime dependency. Responsive behavior, keyboard close via Escape, focusable controls, and reduced-motion support are included.
+
+Design references:
+- [React Bits Pill Nav](https://reactbits.dev/components/pill-nav)
+- [React Bits Card Nav](https://reactbits.dev/components/card-nav)
+- [React Bits Staggered Menu](https://reactbits.dev/components/staggered-menu)
 
 ## Privacy model
 
@@ -28,8 +41,8 @@ https://docuflow-document.hatchable.site
 ## Project files
 
 - `public/index.html` — application markup
-- `public/styles.css` — application styles
-- `public/app.js` — browser processing and UI
+- `public/styles.css` — application styles and animations
+- `public/app.js` — browser processing and UI interactions
 - `api/history.js` — authenticated processing-history API
 - `migrations/0001_create_document_jobs.sql` — processing-history table
 - `hatchable.toml` — authentication and row-access configuration
